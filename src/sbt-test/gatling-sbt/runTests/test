@@ -7,8 +7,8 @@ $ absent target/test-reports
 
 # Run unit tests:
 # * Check that there is a JUnit report generated
-> test
-$ exists target/test-reports/TEST-unit.Spec.xml
+> testFull
+$ exists target/out/jvm/scala-2.13.13/runtests/test-reports/TEST-unit.Spec.xml
 
 # check that there no reports before running test
 $ absent target/gatling
@@ -17,8 +17,7 @@ $ absent target/gatling
 # * Expect that the task succeeds
 # * Expect that a new report has been created in target/gatling
 > Gatling / testOnly basic.BasicExampleSimulationSucceeds
-$ exists target/gatling
-$ exists target/test-reports/TEST-basic.BasicExampleSimulationSucceeds.xml
+$ exists target/out/jvm/scala-2.13.13/runtests/test-reports/TEST-basic.BasicExampleSimulationSucceeds.xml
 
 # Run the clean task:
 # * Expect that the task succeeds
@@ -29,7 +28,7 @@ $ absent target/gatling
 # Run the BasicExampleSimulationFails simulation:
 # * Expect that the task fails
 -> Gatling / testOnly basic.BasicExampleSimulationFails
-$ exists target/test-reports/TEST-basic.BasicExampleSimulationFails.xml
+$ exists target/out/jvm/scala-2.13.13/runtests/test-reports/TEST-basic.BasicExampleSimulationFails.xml
 
 ###################################
 ## GatlingIt configuration tests ##

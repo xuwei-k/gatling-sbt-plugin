@@ -2,6 +2,8 @@ enablePlugins(GatlingPlugin)
 
 scalaVersion := "2.13.13"
 
+name := "runTests"
+
 val gatlingVersion = "3.10.4"
 
 libraryDependencies += "io.gatling.highcharts" % "gatling-charts-highcharts" % gatlingVersion % "it,test"

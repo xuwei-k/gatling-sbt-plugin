@@ -27,7 +27,7 @@ object GatlingPlugin extends AutoPlugin {
   val autoImport: GatlingKeys.type = GatlingKeys
   import autoImport._
 
-  override def projectConfigurations: Seq[Configuration] = Seq(Gatling, GatlingIt, IntegrationTest)
+  override def projectConfigurations: Seq[Configuration] = Seq(Gatling)
   override def projectSettings: Seq[Def.Setting[_]] = gatlingSettings ++ gatlingItSettings ++ ProjectSettings.projectSettings
 
   // Test framework definition
@@ -37,15 +37,11 @@ object GatlingPlugin extends AutoPlugin {
   lazy val gatlingSettings: Seq[Def.Setting[_]] =
     inConfig(Gatling)(
       Defaults.testTasks ++
-        (forkOptions := Defaults.forkOptionsTask.value) ++
+        (forkOptions := Def.uncached(Defaults.forkOptionsTask.value)) ++
         BaseSettings.settings(Gatling, Test)
     ) ++ ProjectBaseSettings.settings(Gatling)
 
   lazy val gatlingItSettings: Seq[Def.Setting[_]] =
-    inConfig(GatlingIt)(
-      Defaults.itSettings ++
-        Defaults.testTasks ++
-        (forkOptions := Defaults.forkOptionsTask.value) ++
-        BaseSettings.settings(GatlingIt, IntegrationTest)
-    ) ++ ProjectBaseSettings.settings(GatlingIt)
+    Nil
+
 }

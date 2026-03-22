@@ -58,6 +58,6 @@ object BaseSettings {
     config / javaOptions ++= overrideDefaultJavaOptions(),
     config / parallelExecution := false,
     config / fork := true,
-    config / testGrouping := (config / testGrouping).value flatMap singleTestGroup
+    config / testGrouping := Def.uncached((config / testGrouping).value flatMap singleTestGroup)
   ) ++ OssSettings.settings(config, parent) ++ EnterpriseSettings.settings(config)
 }

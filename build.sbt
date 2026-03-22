@@ -3,10 +3,12 @@ enablePlugins(BuildInfoPlugin, SbtPlugin, GatlingOssPlugin)
 ThisBuild / sonatypeCredentialHost := "s01.oss.sonatype.org"
 
 name := "gatling-sbt"
-scalaVersion := "2.12.21"
+scalaVersion := "3.8.1"
 sbtPlugin := true
 githubPath := "gatling/gatling-sbt-plugin"
 sbtPluginPublishLegacyMavenStyle := false
+
+addSbtPlugin("com.github.sbt" % "sbt2-compat" % "0.1.0")
 
 libraryDependencies ++= Seq(
   "org.scalatest" %% "scalatest"                         % "3.2.19" % Test,
@@ -23,9 +25,11 @@ scriptedLaunchOpts := {
     )
 }
 
+scalacOptions --= Seq("-release", "11")
+
 scriptedBufferLog := false
 
-pluginCrossBuild / sbtVersion := "1.11.7"
+pluginCrossBuild / sbtVersion := "2.0.0-RC9"
 gatlingDevelopers := Seq(
   GatlingDeveloper(
     "slandelle@gatling.io",

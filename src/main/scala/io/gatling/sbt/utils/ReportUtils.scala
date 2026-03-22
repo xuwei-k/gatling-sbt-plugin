@@ -103,8 +103,8 @@ private[gatling] object ReportUtils {
    */
   def allReports(reportsFolder: File): Seq[Report] = {
     val reports = for {
-      directory <- (reportsFolder ** allReportsFilter).get
-      reportFolderRegex(simulationId, timestamp) <- reportFolderRegex findFirstIn directory.getName
+      directory <- (reportsFolder ** allReportsFilter).get()
+      case reportFolderRegex(simulationId, timestamp) <- reportFolderRegex findFirstIn directory.getName
     } yield Report(directory, directory.getName, simulationId, timestamp)
     reports.toList.sorted
   }

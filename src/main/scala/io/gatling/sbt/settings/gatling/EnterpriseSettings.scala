@@ -26,7 +26,7 @@ import sbt.Keys._
 
 object EnterpriseSettings {
   private val onLoadBreakIfLegacyPluginFound = Def.setting {
-    (onLoad in Global).value.andThen { state =>
+    (Global / onLoad).value.andThen { state =>
       val foundLegacyFrontLinePlugin =
         Project.extract(state).structure.units.exists { case (_, build) =>
           build.projects.exists(
@@ -63,7 +63,10 @@ object EnterpriseSettings {
         .map(configString => new URI(configString).toURL),
       config / waitForRunEnd := ConfigurationConstants.StartOptions.WaitForRunEnd.value(),
       config / enterpriseApiToken := Option(ConfigurationConstants.ApiToken.value()).getOrElse(""),
-      config / packageBin := (config / enterprisePackage).value // If we directly use config / enterprisePackage for publishing, classifiers (-tests or -it) are not correctly handled.
+      config / packageBin := Def.uncached {
+        // If we directly use config / enterprisePackage for publishing, classifiers (-tests or -it) are not correctly handled.
+        fileConverter.value.toVirtualFile((config / enterprisePackage).value.toPath)
+      }
     )
   }
 
@@ -76,5 +79,5 @@ object EnterpriseSettings {
     Global / onLoad := onLoadBreakIfLegacyPluginFound.value
 
   lazy val projectSettings: Seq[Def.Setting[_]] =
-    Seq(legacyAssemblySetting(Test), legacyAssemblySetting(IntegrationTest), breakIfLegacyPluginFoundSetting)
+    Seq(legacyAssemblySetting(Test), breakIfLegacyPluginFoundSetting)
 }

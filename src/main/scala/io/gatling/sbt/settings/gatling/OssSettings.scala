@@ -41,7 +41,7 @@ object OssSettings {
     val allArgs = addPackageIfNecessary(args ++ simulationsFolderArg ++ resourcesFolderArg ++ formatArg, organization.value)
 
     val fork = new Fork("java", Some("io.gatling.recorder.GatlingRecorder"))
-    val classpathElements = (parent / dependencyClasspath).value.map(_.data) :+ (config / resourceDirectory).value
+    val classpathElements = (parent / dependencyClasspath).value.map(_.data).map(fileConverter.value.toPath(_).toFile) :+ (config / resourceDirectory).value
     val classpath = buildClassPathArgument(classpathElements)
     fork(forkOptionsWithRunJVMOptions(classpath), allArgs)
   }
@@ -55,7 +55,7 @@ object OssSettings {
     reportsPaths.headOption.foreach { folderName =>
       val opts = toShortOptionAndValue("ro" -> folderName) ++ toShortOptionAndValue("rf" -> (config / target).value.getPath)
       val fork = new Fork("java", Some("io.gatling.app.Gatling"))
-      val classpathElements = (parent / dependencyClasspath).value.map(_.data) :+ (config / resourceDirectory).value
+      val classpathElements = (parent / dependencyClasspath).value.map(_.data).map(fileConverter.value.toPath(_).toFile) :+ (config / resourceDirectory).value
       val classpath = buildClassPathArgument(classpathElements)
       fork(forkOptionsWithRunJVMOptions(classpath ++ GatlingConstants.DEFAULT_JVM_OPTIONS_GATLING.asScala), opts)
     }
@@ -65,7 +65,7 @@ object OssSettings {
     Seq("-cp", classPathElements.mkString(File.pathSeparator))
 
   private def stateBasedParser[T, U](inputSource: SettingKey[T])(parserMaker: T => U) =
-    Def.setting { state: State =>
+    Def.setting { (state: State) =>
       val extracted = Project.extract(state)
       val input = extracted.get(inputSource)
       parserMaker(input)

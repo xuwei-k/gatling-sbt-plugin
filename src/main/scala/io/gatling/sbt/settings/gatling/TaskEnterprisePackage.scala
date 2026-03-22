@@ -24,7 +24,7 @@ import io.gatling.plugin.pkg.EnterprisePackager
 import io.gatling.sbt.settings.gatling.EnterpriseUtils.InitializeTask
 import io.gatling.sbt.utils._
 
-import sbt.{ Configuration, Def, IntegrationTest, ModuleDescriptorConfiguration, Test, _ }
+import sbt.{ Configuration, Def, ModuleDescriptorConfiguration, Test, _ }
 import sbt.Keys._
 
 object TaskEnterprisePackage {
@@ -54,7 +54,7 @@ class TaskEnterprisePackage(config: Configuration) {
       moduleDescriptor
     )
 
-    val classesDirectories = (config / fullClasspath).value.map(_.data).filter(_.isDirectory)
+    val classesDirectories = (config / fullClasspath).value.map(_.data).map(fileConverter.value.toPath(_).toFile).filter(_.isDirectory)
 
     val pluginLogger = EnterprisePluginIO.enterprisePluginLoggerTask.value
 
@@ -83,9 +83,8 @@ class TaskEnterprisePackage(config: Configuration) {
   val legacyPackageEnterpriseJar: InitializeTask[File] = Def.sequential(
     Def.task {
       val newCommand = config.id match {
-        case Test.id            => "Gatling / enterprisePackage"
-        case IntegrationTest.id => "GatlingIt / enterprisePackage"
-        case _                  => "Gatling / enterprisePackage or GatlingIt / enterprisePackage"
+        case Test.id => "Gatling / enterprisePackage"
+        case _       => "Gatling / enterprisePackage or GatlingIt / enterprisePackage"
       }
       streams.value.log.warn(
         s"""Task ${config.id} / assembly is deprecated and will be removed in a future version.
